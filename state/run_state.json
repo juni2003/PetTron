@@ -1,20 +1,11 @@
 {
-  "last_run_date": "2026-12-04",
+  "last_run_date": "2026-12-05",
   "repo_rotation_index": 0,
   "repos_checked_today": [
-    "juni2003/NexusAI-Fashion-Assistant",
-    "juni2003/CrawlX-Data-Scrapping-Project"
+    "juni2003/VisiHealthAI-Medical-Visual-Question-Answering",
+    "juni2003/CareerNode"
   ],
-  "prs_opened_today": [
-    {
-      "repo": "juni2003/NexusAI-Fashion-Assistant",
-      "pr_url": "https://github.com/juni2003/NexusAI-Fashion-Assistant/pull/7",
-      "pr_title": "fix: correct RPC function name to match_support_docs in database.py",
-      "category": "bug",
-      "severity": "medium",
-      "opened_at": "2026-12-04T14:25:06.814305+00:00"
-    }
-  ],
+  "prs_opened_today": [],
   "run_history": [
     {
       "run_date": "2026-11-14",
@@ -345,6 +336,18 @@
       "opportunities_found": 3,
       "llm_used": "gemini:gemini-2.5-flash",
       "duration_seconds": 41.0,
+      "errors": []
+    },
+    {
+      "run_date": "2026-12-05",
+      "repos_audited": [
+        "juni2003/VisiHealthAI-Medical-Visual-Question-Answering",
+        "juni2003/CareerNode"
+      ],
+      "prs_opened": [],
+      "opportunities_found": 3,
+      "llm_used": "gemini:gemini-2.5-flash",
+      "duration_seconds": 20.8,
       "errors": []
     }
   ]
