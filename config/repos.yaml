@@ -1,7 +1,7 @@
 repositories:
 - branch: main
   language: python
-  last_checked: '2026-12-07'
+  last_checked: '2026-12-09'
   name: juni2003/CrawlX-Data-Scrapping-Project
   verify_cmd: python -m compileall . -q
 - branch: main
@@ -26,7 +26,7 @@ repositories:
   verify_cmd: cd frontend && npm ci --silent && npx tsc --noEmit
 - branch: main
   language: python
-  last_checked: '2026-12-06'
+  last_checked: '2026-12-09'
   name: juni2003/ai-jobtracker
   verify_cmd: python -m compileall . -q
 rotation:
