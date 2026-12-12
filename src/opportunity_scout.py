@@ -319,7 +319,7 @@ class OpportunityScout:
             return False
         owner, repo_name, kind, number = match.group(1), match.group(2), match.group(3), int(match.group(4))
         try:
-            if kind == "discussion":
+            if kind.startswith("discussion"):
                 posted = self._post_discussion_comment(owner, repo_name, number, body)
             else:
                 posted = self._post_issue_comment(owner, repo_name, number, body)
