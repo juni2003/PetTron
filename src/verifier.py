@@ -27,7 +27,7 @@ if TYPE_CHECKING:
     from github import Github
     from github.Repository import Repository
     from src.llm_client import LLMClient
-from src.schemas import CodeAnalysisResult
+from src.schemas import NEVER_TOUCH_REPOS, CodeAnalysisResult
 
 logger = logging.getLogger(__name__)
 
@@ -87,6 +87,8 @@ class Verifier:
         Raises:
             VerificationError: if both attempts fail (caller should abort).
         """
+        if repo_name.strip().lower() in NEVER_TOUCH_REPOS:
+            raise VerificationError(f"[Safety] {repo_name} is a never-touch repo — refusing to patch it.")
         if not analysis.target_file or not analysis.search_block or not analysis.replace_block:
             raise VerificationError("Analysis result is missing patch fields — cannot verify.")
 
@@ -477,6 +479,10 @@ Please analyse the error and provide a CORRECTED patch.
         the wording of a returned string, the other wrote JavaScript's ``false``
         into Python, which ``compileall`` happily accepts.
         """
+        # Docs and UI files are the sanctioned fallback when no bug/API fix is
+        # found: a README or GUI-text change changes no behaviour by design.
+        if file_path.suffix.lower() in {".md", ".markdown", ".rst", ".txt"}:
+            return
         added = cls._code_lines(replace_block)
 
         if not added:

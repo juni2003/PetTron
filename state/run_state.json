@@ -131,5 +131,6 @@
         "Verification failed for juni2003/CareerNode: verify_cmd fails on the unmodified repo (exit 2), so a patch cannot be judged: cd frontend && npm ci --silent && npx tsc --noEmit \u2192 src/app/resumes/page.tsx(234,75): error TS7006: Parameter 't' implicitly has an 'any' type."
       ]
     }
-  ]
+  ],
+  "commented_urls": []
 }

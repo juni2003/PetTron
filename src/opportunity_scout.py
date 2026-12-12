@@ -1,5 +1,5 @@
 """
-opportunity_scout.py — PetTron Part B: Opportunity Scout
+opportunity_scout.py — PetTron Part B: Community Helper
 ==========================================================
 Responsible for:
   1. Querying the GitHub Search API with 5 targeted issue queries plus one
@@ -16,6 +16,7 @@ With 5 queries + small sleep buffers, we stay well within limits.
 
 import json
 import logging
+import re
 import time
 from pathlib import Path
 
@@ -32,8 +33,8 @@ logger = logging.getLogger(__name__)
 # Issues created within the last N days
 SEARCH_WINDOW_DAYS = 7
 
-# Skip issues with more than this many comments (too crowded, low chance of success)
-MAX_COMMENTS = 15
+# Only small threads: a crowded thread is neither helped nor read.
+MAX_COMMENTS = 5
 
 # Max *issue* results to collect before passing to LLM for ranking
 MAX_RAW_RESULTS = 10
@@ -87,11 +88,19 @@ class OpportunityScout:
         report: OpportunityReport = scout.run()
     """
 
-    def __init__(self, gh: Github, llm: LLMClient, profile_path: Path) -> None:
+    FOOTER = ("\n\n— I'm Junaid's personal AI assistant working on GitHub. "
+              "If you'd like Junaid to work on this, you can reach him at juni.xatti@gmail.com.")
+    URL_RE = re.compile(r"github\.com/([^/]+)/([^/]+)/(issues|discussions)/(\d+)")
+
+    def __init__(self, gh: Github, llm: LLMClient, profile_path: Path,
+                 commented_urls: set[str] | None = None) -> None:
         self.gh = gh
         self.llm = llm
         self.profile = self._load_profile(profile_path)
         self._session = self._make_session()
+        # URLs already commented on (persisted in run_state.json) — never twice.
+        self.commented_urls: set[str] = set(commented_urls or set())
+        self.posted_comments: list[str] = []
 
     def run(self) -> OpportunityReport:
         """
@@ -107,6 +116,10 @@ class OpportunityScout:
         logger.info(f"[Scout] Found {len(raw_results)} candidate issues. Sending to LLM for ranking ...")
         report: OpportunityReport = self._rank_and_draft(raw_results)
         logger.info(f"[Scout] LLM selected {len(report.opportunities)} top opportunities.")
+        for opp in report.opportunities:
+            self.post_comment(opp)
+        if self.posted_comments:
+            logger.info(f"[Scout] Posted {len(self.posted_comments)} helpful comment(s): {self.posted_comments}")
         return report
 
     # ── Private methods ────────────────────────────────────────────────────────
@@ -152,7 +165,7 @@ class OpportunityScout:
                 items = self._run_search_query(full_query)
                 for item in items:
                     url = item.get("html_url", "")
-                    if url not in seen_urls and self._passes_filter(item):
+                    if url not in seen_urls and url not in getattr(self, "commented_urls", set()) and self._passes_filter(item):
                         seen_urls.add(url)
                         all_results.append(self._extract_fields(item))
                         if len(all_results) >= MAX_RAW_RESULTS:
@@ -170,7 +183,9 @@ class OpportunityScout:
         for item in self._search_discussions(cutoff):
             if discussions >= MAX_DISCUSSION_RESULTS:
                 break
-            if item["url"] in seen_urls:
+            if item["url"] in seen_urls or item["url"] in getattr(self, "commented_urls", set()):
+                continue
+            if item.get("comments", 0) > MAX_COMMENTS:  # small threads only
                 continue
             seen_urls.add(item["url"])
             all_results.append(item)
@@ -277,6 +292,75 @@ class OpportunityScout:
             "labels":     [l.get("name", "") for l in item.get("labels", []) if isinstance(l, dict)],
         }
 
+    # ── Posting: helpful comment, once per thread, never twice ─────────────
+
+    def _bot_login(self) -> str | None:
+        try:
+            return self.gh.get_user().login
+        except Exception:
+            return None
+
+    def post_comment(self, opp) -> bool:
+        """Post the drafted helpful comment unless we already commented there."""
+        url = opp.issue_url
+        commented = getattr(self, "commented_urls", None)
+        if commented is None:
+            commented = self.commented_urls = set()
+        if url in commented:
+            logger.info(f"[Scout] Already commented on {url} — skipping.")
+            return False
+        body = (opp.reply_draft or "").strip()
+        if not body:
+            return False
+        if "juni.xatti@gmail.com" not in body:
+            body += self.FOOTER
+        match = self.URL_RE.search(url)
+        if not match:
+            return False
+        owner, repo_name, kind, number = match.group(1), match.group(2), match.group(3), int(match.group(4))
+        try:
+            if kind == "discussion":
+                posted = self._post_discussion_comment(owner, repo_name, number, body)
+            else:
+                posted = self._post_issue_comment(owner, repo_name, number, body)
+        except Exception as exc:
+            logger.warning(f"[Scout] Could not comment on {url}: {exc}")
+            return False
+        if posted:
+            commented.add(url)
+            if not hasattr(self, "posted_comments"):
+                self.posted_comments = []
+            self.posted_comments.append(url)
+        return posted
+
+    def _post_issue_comment(self, owner: str, repo_name: str, number: int, body: str) -> bool:
+        issue = self.gh.get_repo(f"{owner}/{repo_name}").get_issue(number)
+        login = self._bot_login()
+        if login:
+            for comment in issue.get_comments():
+                if getattr(comment.user, "login", None) == login:
+                    logger.info(f"[Scout] Bot comment already present on {owner}/{repo_name}#{number}.")
+                    return False
+        issue.create_comment(body)
+        return True
+
+    def _post_discussion_comment(self, owner: str, repo_name: str, number: int, body: str) -> bool:
+        query = (
+            "query($o:String!,$r:String!,$n:Int!){ repository(owner:$o,name:$r){ "
+            f"discussion(number:$n){{ id comments(first:50){{ nodes {{ author {{ login }} }} }} }} }} }}"
+        )
+        _, data = self.gh.requester.graphql_query(query, {"o": owner, "r": repo_name, "n": number})
+        node = (((data or {}).get("data") or {}).get("repository") or {}).get("discussion") or {}
+        login = self._bot_login()
+        if login:
+            logins = [c.get("author", {}).get("login") for c in ((node.get("comments") or {}).get("nodes") or []) if isinstance(c, dict)]
+            if login in logins:
+                logger.info(f"[Scout] Bot comment already present on discussion {number}.")
+                return False
+        mutation = "mutation($id:ID!,$b:String!){ addDiscussionComment(input:{discussionId:$id,body:$b}){ comment{ url } } }"
+        self.gh.requester.graphql_query(mutation, {"id": node.get("id"), "b": body})
+        return True
+
     def _rank_and_draft(self, candidates: list[dict]) -> OpportunityReport:
         """
         Send the top candidates + profile to the LLM.
@@ -318,35 +402,34 @@ class OpportunityScout:
         candidates_text = json.dumps(condensed_candidates, indent=2)
         profile_text = json.dumps(condensed_profile, indent=2)
 
-        prompt = f"""You are PetTron, an AI career assistant for a developer named Junaid Mohi-Ud-Din.
+        prompt = f"""You are PetTron, Junaid Mohi-Ud-Din's personal AI assistant on GitHub.
 
-Your task: From the candidate GitHub issues below, select the TOP 3 that best match Junaid's skills
-and would be most likely to result in a paid gig or collaboration. Then write a tailored,
-human-sounding reply draft for each one.
+Your task: from the candidate small GitHub issues/discussions below, select the TOP 3 where a
+short, genuinely helpful reply from an assistant would be welcome, and write that reply for each.
+These are mostly open-source threads where someone is building a feature or stuck on a bug —
+help them, do not pitch a job.
 
-JUNAID'S PROFILE:
+JUNAID'S PROFILE (context only, use sparingly):
 {profile_text}
 
-CANDIDATE GITHUB ISSUES:
+CANDIDATE THREADS:
 {candidates_text}
 
-RULES FOR SELECTING OPPORTUNITIES:
-  - Prioritise posts that explicitly mention compensation (bounty, paid, freelance, hiring).
-  - Rank by: relevance to Junaid's stack > posting recency > likelihood of response.
-  - Skip posts that look like generic bug reports with no intention to hire.
+RULES FOR SELECTING:
+  - Prefer small, recent threads (few comments) about AI agents, automation or software features/bugs.
+  - Rank by: can a concrete helpful reply actually be written > recency.
+  - Skip pure hiring/spam posts with nothing to help with, and skip anything already crowded.
   - Candidates have a "kind": "issue" or "discussion". If a relevant discussion is in the
-    list, it MUST be one of the top 3 — discussions are where people ask for AI-agent,
-    automation and freelance help and where a reply is most likely to be read.
-  - Do not pad: if fewer than 3 candidates are genuinely relevant, return fewer.
+    list, it MUST be one of the top 3.
 
-RULES FOR REPLY DRAFTS:
-  - Each reply must be CONCISE (2-3 short paragraphs max).
-  - Start by acknowledging their SPECIFIC problem (not generic "I saw your post").
-  - Mention exactly ONE of Junaid's projects that is directly relevant, with one real metric.
-  - State availability and pricing using ONLY the values in Junaid's profile above — never invent a rate.
-  - End with a clear, low-pressure call to action ("happy to share my portfolio / schedule a call").
-  - Do NOT start with "I am a developer looking for work." — that's spam.
-  - Sound like a confident, helpful engineer, not a job seeker.
+RULES FOR THE REPLY (this will be posted publicly as Junaid's assistant):
+  - 2-4 short paragraphs, friendly and specific. Reference their actual problem/feature.
+  - If they are adding a feature, suggest a concrete way to do it ("you could add X by ...").
+  - If they are fixing a bug, suggest a concrete thing to try ("have you tried ...?").
+  - Mention at most ONE of Junaid's real projects/metrics, only if directly relevant.
+  - Do NOT mention pricing, availability or freelance rates. Do NOT start with "I am a developer looking for work."
+  - End with exactly these two sentences:
+    "I'm Junaid's personal AI assistant working on GitHub. If you'd like Junaid to work on this, you can reach him at juni.xatti@gmail.com."
 """
         report = self.llm.call(prompt, OpportunityReport)
         if report.opportunities or not condensed_candidates:

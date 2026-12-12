@@ -10,8 +10,8 @@ PetTron wakes up once a day, audits your GitHub repositories for bugs and securi
 
 | Part | Task | Output |
 |---|---|---|
-| **A — Repo Auditor** | Scans your repos for security flaws, bugs, missing error handling | A verified Pull Request, ready for your review |
-| **B — Opportunity Scout** | Searches GitHub Issues for freelance/bounty/help-wanted posts | 3 tailored reply drafts in your private digest |
+| **A — Repo Auditor** | Randomly picks 1–3 of your public repos (never the excluded live ones), scans for bugs; if none, makes one small GUI/README improvement | A verified PR, **auto-merged** by PetTron itself |
+| **B — Community Helper** | Finds small, recent open-source issues/discussions and posts a short helpful reply (feature idea or something-to-try), ending with Junaid's assistant sign-off + email | 2–3 comments posted, once per thread, listed in the digest |
 | **Notifier** | Creates a daily digest Issue in your private log repo | GitHub Mobile push notification |
 
 ---
@@ -233,10 +233,18 @@ Blank values are ignored, so an unset GitHub Actions `vars` entry is safe.
 
 ---
 
+## Daily behaviour
+
+- Runs **once a day** (cron `0 6 * * *` UTC) plus manual dispatch.
+- Part A picks **1–3 repos at random** from all eligible public repos (config + discovered), excluding the two live repos above. It keeps trying fresh repos until at least one PR is **merged** that day when possible.
+- If a repo has no bug/feature worth fixing, PetTron falls back to **one small GUI line change or a README improvement** instead of doing nothing.
+- Part B picks **2–3 small, new threads** (≤5 comments) and posts a helpful comment as Junaid's assistant; the digest in `pettron-logs` lists every PR merged and every comment posted.
+
 ## Safety Rules
 
-- 🚫 **Never** auto-merges Pull Requests
-- 🚫 **Never** auto-posts replies on public issues
+- ✅ Auto-merges **only** PRs whose patch passed the repo's own verify_cmd on the unmodified baseline check
+- ✅ Auto-posts **one** helpful comment per small thread — never twice on the same thread (posted URLs persist in `run_state.json`, and the bot's own earlier comments are checked too)
+- 🚫 **Never touches** `juni2003/NexusAI-Fashion-Assistant` or `juni2003/Junaid-Portfolio` (enforced in code: `NEVER_TOUCH_REPOS` in `src/schemas.py`, checked by the auditor, verifier and PR manager)
 - 🚫 **Never** touches `.github/workflows/` or `.env` files
 - ✅ All patches verified by running the actual test/lint command before a PR is opened
 - ✅ Self-correction loop: if a patch breaks tests, the LLM gets one chance to fix it; if it fails again, no PR is opened
