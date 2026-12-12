@@ -187,7 +187,8 @@ class TestRanking(unittest.TestCase):
         prompt = scout.llm.call.call_args[0][0]
         self.assertIn("Need an agentic AI dev", prompt)
         self.assertIn("15-30", prompt)
-        self.assertIn("never invent a rate", prompt)
+        self.assertIn("juni.xatti@gmail.com", prompt)
+        self.assertIn("have you tried", prompt)
 
 
 if __name__ == "__main__":

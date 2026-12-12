@@ -149,7 +149,8 @@ def main() -> None:
 
     auditor  = RepoAuditor(gh, llm, repos_config, run_state)
     verifier = Verifier(gh, llm)
-    pr_mgr   = PRManager(gh)
+    auto_merge = (repos_config.get('rotation', {}) or {}).get('auto_merge', True)
+    pr_mgr   = PRManager(gh, auto_merge=bool(auto_merge))
 
     # A failure in Part A must never stop Part B or the daily digest.
     try:
@@ -161,47 +162,64 @@ def main() -> None:
         logger.error(f"[Main] ❌ {msg}")
         run_errors.append(msg)
 
-    for repo_name, repo_cfg, analysis in audit_results:
-        if repo_name in repos_failed:
-            # The audit never produced a verdict, so there is nothing to patch.
-            run_errors.append(f"Audit failed for {repo_name}: {repos_failed[repo_name]}")
-            continue
+    tried: set[str] = set()
 
+    def process_repo(repo_name: str, repo_cfg: dict, analysis) -> None:
+        """Bug fix if found, else the GUI/README fallback; verify, PR, auto-merge."""
+        tried.add(repo_name.lower())
         if not analysis.issue_found:
-            logger.info(f"[Main] {repo_name}: no issue found — skipping PR.")
-            repos_no_issue.append(repo_name)
-            continue
-
-        logger.info(
-            f"[Main] {repo_name}: issue found "
-            f"({analysis.category}, {analysis.severity}) → running verifier ..."
-        )
-
+            analysis = auditor.fallback_improvement(repo_name)
+            if analysis is None:
+                logger.info(f"[Main] {repo_name}: no issue and no safe GUI/README improvement — skipping.")
+                repos_no_issue.append(repo_name)
+                return
+            logger.info(f"[Main] {repo_name}: no bug found — using GUI/README fallback improvement.")
         try:
             patched_content, branch_name, final_analysis = verifier.apply_and_verify(
                 repo_name, repo_cfg, analysis
             )
             logger.info(f"[Main] Verification passed. Opening PR on {repo_name} ...")
             pr_record = pr_mgr.create_pr(
-                repo_name=repo_name,
-                branch_name=branch_name,
-                # Use the analysis that was actually applied (it may have been
-                # self-corrected by the LLM after a failed verify run).
-                analysis=final_analysis,
-                patched_content=patched_content,
+                repo_name=repo_name, branch_name=branch_name,
+                analysis=final_analysis, patched_content=patched_content,
             )
             prs_opened.append(pr_record)
-            logger.info(f"[Main] ✅ PR opened: {pr_record.pr_url}")
-
+            logger.info(f"[Main] ✅ PR {'merged' if pr_record.merged else 'opened'}: {pr_record.pr_url}")
         except VerificationError as exc:
             msg = f"Verification failed for {repo_name}: {exc}"
             logger.warning(f"[Main] ⚠️  {msg}")
             run_errors.append(msg)
-
         except Exception as exc:
             msg = f"Unexpected error processing {repo_name}: {exc}"
             logger.error(f"[Main] ❌ {msg}")
             run_errors.append(msg)
+
+    for repo_name, repo_cfg, analysis in audit_results:
+        if repo_name in repos_failed:
+            run_errors.append(f"Audit failed for {repo_name}: {repos_failed[repo_name]}")
+            tried.add(repo_name.lower())
+            continue
+        process_repo(repo_name, repo_cfg, analysis)
+
+    # Guarantee at least one merged PR per day: keep trying fresh random repos
+    # (bug-or-fallback each time) until one succeeds or candidates run out.
+    extra_attempts = 0
+    while not any(p.merged for p in prs_opened) and extra_attempts < 4:
+        extra_attempts += 1
+        candidates = auditor.extra_candidates(exclude=tried, n=1)
+        if not candidates:
+            logger.warning("[Main] No more repos left to reach today's merged-PR goal.")
+            break
+        cfg = candidates[0]
+        logger.info(f"[Main] Trying extra repo {cfg['name']} to reach today's merged PR ...")
+        try:
+            analysis = auditor.audit_one(cfg)
+        except Exception as exc:
+            run_errors.append(f"Audit failed for {cfg['name']}: {exc}")
+            tried.add(cfg["name"].lower())
+            continue
+        audit_results.append((cfg["name"], cfg, analysis))
+        process_repo(cfg["name"], cfg, analysis)
 
     # ── 4. PART B — Opportunity Scout ─────────────────────────────────────
     logger.info("\n" + "─" * 40)
@@ -210,10 +228,14 @@ def main() -> None:
 
     from src.schemas import OpportunityReport
     opportunity_report = OpportunityReport(opportunities=[])
+    posted_comments: list[str] = []
 
     try:
-        scout = OpportunityScout(gh, llm, PROFILE_JSON)
+        scout = OpportunityScout(gh, llm, PROFILE_JSON,
+                                 commented_urls=set(run_state.get("commented_urls", [])))
         opportunity_report = scout.run()
+        posted_comments = list(getattr(scout, "posted_comments", []))
+        run_state["commented_urls"] = sorted(set(run_state.get("commented_urls", [])) | set(getattr(scout, "commented_urls", set())))
         logger.info(
             f"[Main] Scout found {len(opportunity_report.opportunities)} top opportunit"
             f"{'y' if len(opportunity_report.opportunities)==1 else 'ies'}."
@@ -241,6 +263,7 @@ def main() -> None:
             repos_no_issue=repos_no_issue,
             repos_failed=repos_failed,
             opportunity_report=opportunity_report,
+            posted_comments=posted_comments,
             run_errors=run_errors,
             duration_secs=duration_secs,
             llm_used=llm_used,
@@ -261,6 +284,8 @@ def main() -> None:
         "repos_audited":      [r for r, _, _ in audit_results],
         "prs_opened":         [p.model_dump() for p in prs_opened],
         "opportunities_found": len(opportunity_report.opportunities),
+        "prs_merged": sum(1 for p in prs_opened if p.merged),
+        "comments_posted": posted_comments,
         "llm_used":           llm_used,
         "duration_seconds":   round(duration_secs, 1),
         "errors":             run_errors,
@@ -284,8 +309,8 @@ def main() -> None:
 
     logger.info("\n" + "=" * 60)
     logger.info(f"✅ PetTron run complete in {duration_secs:.1f}s")
-    logger.info(f"   PRs opened: {len(prs_opened)}")
-    logger.info(f"   Opportunities drafted: {len(opportunity_report.opportunities)}")
+    logger.info(f"   PRs opened: {len(prs_opened)} (merged: {sum(1 for p in prs_opened if p.merged)})")
+    logger.info(f"   Helpful comments posted: {len(posted_comments)}")
     logger.info(f"   Errors: {len(run_errors)}")
     logger.info("=" * 60)
 

@@ -15,6 +15,7 @@ Responsible for:
 import base64
 import logging
 import os
+import random
 from datetime import date, datetime
 from pathlib import PurePosixPath
 from typing import Optional
@@ -24,7 +25,7 @@ from github import Github, GithubException
 from github.Repository import Repository
 
 from src.llm_client import LLMClient
-from src.schemas import CodeAnalysisResult
+from src.schemas import NEVER_TOUCH_REPOS, CodeAnalysisResult
 
 logger = logging.getLogger(__name__)
 
@@ -97,6 +98,8 @@ class RepoAuditor:
         # Kept separate from the results so the digest can say "could not audit"
         # instead of the misleading "no issues found".
         self.failed_repos: dict[str, str] = {}
+        self._files_by_repo: dict[str, dict[str, str]] = {}
+        self._discovered: list[dict] | None = None
 
     def run(self) -> list[tuple[str, dict, CodeAnalysisResult]]:
         """
@@ -139,39 +142,147 @@ class RepoAuditor:
 
     # ── Private methods ────────────────────────────────────────────────────────
 
+    # ── Selection: random, never-touch aware, 1-3 repos ─────────────────────
+
+    def excluded_repos(self) -> set[str]:
+        extra = self.repos_config.get("excluded_repos", []) or []
+        return set(NEVER_TOUCH_REPOS) | {str(x).strip().lower() for x in extra}
+
+    def is_never_touch(self, repo_name: str) -> bool:
+        return repo_name.strip().lower() in self.excluded_repos()
+
+    def _eligible_repos(self) -> list[dict]:
+        """Config repos (with hand-set verify_cmd) + discovered public repos."""
+        excluded = self.excluded_repos()
+        by_name: dict[str, dict] = {}
+        for cfg in self.repos_config.get("repositories", []) or []:
+            name = str(cfg.get("name", "")).strip()
+            if name and name.lower() not in excluded:
+                by_name[name.lower()] = cfg
+        if self.repos_config.get("rotation", {}).get("discover_repos", True):
+            for cfg in self._discover_repos():
+                by_name.setdefault(cfg["name"].lower(), cfg)
+        return list(by_name.values())
+
+    def _discover_repos(self) -> list[dict]:
+        if self._discovered is not None:
+            return self._discovered
+        found: list[dict] = []
+        excluded = self.excluded_repos()
+        try:
+            user = self.gh.get_user()
+            for repo in user.get_repos(type="owner", visibility="public"):
+                name = repo.full_name
+                if name.lower() in excluded or repo.fork or repo.archived:
+                    continue
+                if name.rsplit("/", 1)[-1].lower() in {"pettron", "pettron-logs"}:
+                    continue
+                found.append({
+                    "name": name,
+                    "branch": repo.default_branch or "main",
+                    "language": repo.language or "",
+                    "verify_cmd": self._guess_verify_cmd(repo),
+                    "last_checked": None,
+                })
+        except Exception as exc:  # mocked/odd clients in tests, rate limits…
+            logger.warning(f"[Auditor] Repo discovery unavailable, using config only: {exc}")
+        self._discovered = found
+        logger.info(f"[Auditor] Discovered {len(found)} eligible public repo(s).")
+        return found
+
+    @staticmethod
+    def _guess_verify_cmd(repo) -> str:
+        """Best-effort verify command for a repo with no config entry."""
+        try:
+            names = {item.path for item in repo.get_git_tree(repo.default_branch, recursive=False).tree}
+        except Exception:
+            names = set()
+        if "package.json" in names:
+            return "npm install --silent && npm run build --if-present"
+        return "python -m compileall . -q"
+
     def _select_repos(self) -> list[dict]:
-        """
-        Pick 1-2 repos to audit today using round-robin rotation.
-
-        Repos are sorted by last_checked date (oldest/None first).
-        Already-skipped repos (open bot PR) are excluded.
-        """
-        all_repos: list[dict] = self.repos_config.get("repositories", [])
-        per_run: int = self.repos_config.get("rotation", {}).get("repos_per_run", 2)
-        skip_if_open_pr: bool = self.repos_config.get("rotation", {}).get(
-            "skip_if_open_bot_pr", True
-        )
-
-        # Sort by last_checked: None (never checked) first, then oldest date first
-        def sort_key(r: dict):
-            lc = r.get("last_checked")
-            return lc if lc else "0000-00-00"
-
-        sorted_repos = sorted(all_repos, key=sort_key)
-
-        selected = []
-        for repo_cfg in sorted_repos:
-            if len(selected) >= per_run:
+        """Randomly pick 1-3 eligible repos (config min/max), never-touch excluded."""
+        rot = self.repos_config.get("rotation", {}) or {}
+        lo = int(rot.get("repos_per_run_min", 1))
+        hi = int(rot.get("repos_per_run_max", 3))
+        if "repos_per_run" in rot:  # legacy exact count still honoured as the max
+            hi = max(lo, int(rot["repos_per_run"]))
+        skip_if_open_pr: bool = rot.get("skip_if_open_bot_pr", True)
+        pool = self._eligible_repos()
+        random.shuffle(pool)
+        selected: list[dict] = []
+        for repo_cfg in pool:
+            if len(selected) >= hi:
                 break
             if skip_if_open_pr and self._has_open_bot_pr(repo_cfg["name"]):
                 logger.info(f"[Auditor] Skipping {repo_cfg['name']} — open bot PR exists.")
                 self.skipped_repos.append(repo_cfg["name"])
                 continue
             selected.append(repo_cfg)
-
-        logger.info(f"[Auditor] Selected {len(selected)} repo(s) for today: "
-                    f"{[r['name'] for r in selected]}")
+        if pool and hi > lo and len(pool) > lo:
+            keep = random.randint(lo, min(hi, len(selected))) if len(selected) > lo else len(selected)
+            selected = selected[:keep]
+        logger.info(f"[Auditor] Selected {len(selected)} repo(s) for today: {[r['name'] for r in selected]}")
         return selected
+
+    def extra_candidates(self, exclude: set[str], n: int = 1) -> list[dict]:
+        """Fresh random repos not yet tried — used until today's PR quota is met."""
+        pool = [c for c in self._eligible_repos() if c["name"].lower() not in exclude]
+        random.shuffle(pool)
+        out = []
+        for cfg in pool:
+            if len(out) >= n:
+                break
+            if self._has_open_bot_pr(cfg["name"]):
+                self.skipped_repos.append(cfg["name"])
+                continue
+            out.append(cfg)
+        return out
+
+    def audit_one(self, repo_cfg: dict) -> CodeAnalysisResult:
+        if self.is_never_touch(repo_cfg["name"]):
+            raise RuntimeError(f"{repo_cfg['name']} is a never-touch repo")
+        return self._audit_repo(repo_cfg)
+
+    def fallback_improvement(self, repo_name: str) -> CodeAnalysisResult | None:
+        """When no bug/feature is found, propose ONE small GUI or README change.
+
+        Priority: a tiny UI tweak in a frontend file that was actually fetched,
+        otherwise a concrete README improvement. Returns None (never invents)
+        when the fetched files offer nothing safe to change.
+        """
+        files = self._files_by_repo.get(repo_name) or {}
+        if not files:
+            return None
+        ui = {k: v for k, v in files.items() if k.lower().rsplit(".", 1)[-1] in {"tsx", "jsx", "ts", "js", "css", "html", "vue", "svelte"}}
+        docs = {k: v for k, v in files.items() if k.lower().endswith((".md", ".markdown", ".rst"))}
+        chosen = ui or docs
+        kind = "GUI/UI" if ui else "README/documentation"
+        if not chosen:
+            return None
+        blocks = "\n\n".join(f"### FILE: {path}\n{content[:2200]}" for path, content in list(chosen.items())[:3])
+        prompt = (
+            f"No bug worth fixing was found in {repo_name}. Propose ONE small, safe "
+            f"{kind} improvement instead: add or remove/change a single line — e.g. a "
+            "missing label, a clearer button text, a spacing/layout class, or in the README "
+            "a missing run instruction or fixing inaccurate text. It must be real content "
+            "from the files below, quoted exactly as whole lines.\n"
+            'Return category="improvement", issue_found=true, target_file, the exact '
+            "search_block (whole lines) and replace_block, a pr_title starting with "
+            '"improvement:" and reasoning. If nothing safe can be changed, return '
+            "issue_found=false.\n\n" + blocks
+        )
+        try:
+            result: CodeAnalysisResult = self.llm.call(prompt, CodeAnalysisResult)
+        except Exception as exc:
+            logger.warning(f"[Auditor] Fallback improvement failed for {repo_name}: {exc}")
+            return None
+        if result and result.issue_found and result.target_file and result.search_block and result.replace_block:
+            if result.category not in {"improvement", "bug", "error_handling", "performance", "security"}:
+                result.category = "improvement"
+            return result
+        return None
 
     def _has_open_bot_pr(self, repo_name: str) -> bool:
         """Return True if the repo already has an open PR from this bot."""
@@ -193,6 +304,7 @@ class RepoAuditor:
 
         repo: Repository = self.gh.get_repo(repo_name)
         files_content = self._fetch_source_files(repo, branch)
+        self._files_by_repo[repo_name] = files_content
 
         if not files_content:
             logger.warning(f"[Auditor] No source files found in {repo_name}.")
@@ -222,7 +334,15 @@ class RepoAuditor:
 
         files_content: dict[str, str] = {}
 
-        for item in tree:
+        def _priority(item):
+            path = item.path.lower()
+            if path.endswith(("readme.md", "readme.rst")):
+                return 0
+            if path.rsplit(".", 1)[-1] in {"tsx", "jsx", "css", "html", "vue", "svelte", "ts", "js"}:
+                return 1
+            return 2
+
+        for item in sorted(tree, key=_priority):
             if item.type != "blob":
                 continue
             path = item.path

@@ -23,6 +23,15 @@ from pydantic import BaseModel, Field
 # PART A — Code Analysis
 # ═══════════════════════════════════════════════════════════════════════════════
 
+# Repos PetTron must NEVER audit, patch, open PRs on or merge into — enforced
+# in the auditor (selection), the verifier (patching) and the PR manager
+# (opening/merging), not just by omitting them from config/repos.yaml.
+NEVER_TOUCH_REPOS = {
+    "juni2003/nexusai-fashion-assistant",
+    "juni2003/junaid-portfolio",
+}
+
+
 class NewFile(BaseModel):
     """
     An entirely new file the bot should create in the target repo
@@ -42,7 +51,7 @@ class CodeAnalysisResult(BaseModel):
     issue_found: bool = Field(
         description="True if a real, fixable issue was found. False if the code looks fine."
     )
-    category: Optional[Literal["security", "bug", "performance", "error_handling"]] = Field(
+    category: Optional[Literal["security", "bug", "performance", "error_handling", "improvement"]] = Field(
         default=None,
         description="Category of the issue found."
     )
@@ -107,9 +116,9 @@ class OpportunityDraft(BaseModel):
     )
     reply_draft: str = Field(
         description=(
-            "A concise, non-spammy, value-first reply draft. "
-            "Must: acknowledge their specific problem, mention 1 relevant project with a metric, "
-            "state availability and pricing clearly. Must NOT sound like a generic template."
+            "A concise helpful comment to post. Must: address their specific feature/bug "
+            "(suggest how to add the feature, or something to try for the bug), mention at most "
+            "one relevant project with a metric, and end with Junaid's assistant sign-off + email."
         )
     )
 
@@ -133,6 +142,8 @@ class PRRecord(BaseModel):
     category: str
     severity: str
     opened_at: str  # ISO datetime string
+    merged: bool = False
+    merged_at: Optional[str] = None
 
 
 class RunSummary(BaseModel):

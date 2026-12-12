@@ -18,7 +18,7 @@ from datetime import datetime, timezone
 from github import Github, GithubException, UnknownObjectException
 from github.Repository import Repository
 
-from src.schemas import CodeAnalysisResult, PRRecord
+from src.schemas import NEVER_TOUCH_REPOS, CodeAnalysisResult, PRRecord
 
 logger = logging.getLogger(__name__)
 
@@ -30,6 +30,7 @@ LABEL_COLORS = {
     "bug":            "e4e669",
     "performance":    "cfd3d7",
     "error_handling": "a2eeef",
+    "improvement": "0e8a16",
 }
 
 
@@ -44,8 +45,9 @@ class PRManager:
         )
     """
 
-    def __init__(self, gh: Github) -> None:
+    def __init__(self, gh: Github, auto_merge: bool = True) -> None:
         self.gh = gh
+        self.auto_merge = auto_merge
 
     def create_pr(
         self,
@@ -66,6 +68,8 @@ class PRManager:
         Returns:
             PRRecord with the PR URL, title, category, etc.
         """
+        if repo_name.strip().lower() in NEVER_TOUCH_REPOS:
+            raise RuntimeError(f"[Safety] {repo_name} is a never-touch repo — refusing to open a PR.")
         repo: Repository = self.gh.get_repo(repo_name)
 
         # 1. Create the branch from the tip of the repo's default branch
@@ -86,6 +90,12 @@ class PRManager:
 
         logger.info(f"[PRManager] ✅ PR opened: {pr.html_url}")
 
+        # 6. Merge it ourselves — the patch already passed the repo's own
+        #    verify_cmd on the unmodified baseline check + patched copy.
+        merged, merged_at = False, None
+        if self.auto_merge:
+            merged, merged_at = self._merge_pr(pr)
+
         return PRRecord(
             repo=repo_name,
             pr_url=pr.html_url,
@@ -93,6 +103,8 @@ class PRManager:
             category=analysis.category or "general",
             severity=analysis.severity or "low",
             opened_at=datetime.now(timezone.utc).isoformat(),
+            merged=merged,
+            merged_at=merged_at,
         )
 
     # ── Private helpers ────────────────────────────────────────────────────────
@@ -190,6 +202,18 @@ class PRManager:
                 except GithubException as exc:
                     logger.warning(f"[PRManager] Could not create label '{label_name}': {exc}")
 
+    @staticmethod
+    def _merge_pr(pr) -> tuple[bool, str | None]:
+        try:
+            result = pr.merge(merge_method="merge")
+            if getattr(result, "merged", False):
+                logger.info(f"[PRManager] ✅ PR auto-merged: {pr.html_url}")
+                return True, datetime.now(timezone.utc).isoformat()
+            logger.warning(f"[PRManager] Merge returned not-merged for {pr.html_url}: {result}")
+        except Exception as exc:
+            logger.warning(f"[PRManager] Could not auto-merge {pr.html_url} (left open for review): {exc}")
+        return False, None
+
     def _open_pr(
         self,
         repo: Repository,
@@ -203,6 +227,7 @@ class PRManager:
             "bug":            "🐛",
             "performance":    "⚡",
             "error_handling": "🛡️",
+        "improvement": "✨",
         }
         emoji = emoji_map.get(analysis.category or "", "🤖")
         title = f"{emoji} {analysis.pr_title or 'PetTron automated fix'}"
@@ -237,10 +262,10 @@ class PRManager:
             "low":    "🟢 Low",
         }.get(analysis.severity or "", "⚪ Unknown")
 
-        body = f"""<!-- PetTron Automated PR — Do NOT merge without review -->
+        body = f"""<!-- PetTron Automated PR — verified and auto-merged by PetTron -->
 
 > ⚠️ **This PR was opened automatically by [PetTron](https://github.com/juni2003/PetTron).**
-> Please review the changes carefully before merging. Never auto-merge.
+> This patch passed the repo's own verify_cmd before the PR was opened, so PetTron merged it automatically. Revert is always possible via the merge commit.
 
 ---
 

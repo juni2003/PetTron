@@ -70,7 +70,7 @@ class TestBuildBody(unittest.TestCase):
             llm_used="not-called",
         )
         self.assertIn("No PRs opened today.", body)
-        self.assertIn("No strong opportunities found", body)
+        self.assertIn("No helpful comments posted today", body)
         self.assertIn("0m 5s", body)
 
 

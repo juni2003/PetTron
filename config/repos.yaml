@@ -1,34 +1,35 @@
 repositories:
 - branch: main
   language: python
-  last_checked: '2026-12-11'
+  last_checked: '2026-11-22'
   name: juni2003/CrawlX-Data-Scrapping-Project
   verify_cmd: python -m compileall . -q
 - branch: main
   language: python
-  last_checked: '2026-12-12'
-  name: juni2003/NexusAI-Fashion-Assistant
-  verify_cmd: python -m compileall . -q
-- branch: main
-  language: python
-  last_checked: '2026-12-10'
+  last_checked: '2026-11-22'
   name: juni2003/VisiHealthAI-Medical-Visual-Question-Answering
   verify_cmd: python -m compileall . -q
 - branch: main
   language: python
-  last_checked: '2026-12-10'
+  last_checked: '2026-11-22'
   name: juni2003/Smart-Farming-Agentic-AI
   verify_cmd: python -m compileall . -q
 - branch: main
   language: javascript
-  last_checked: '2026-12-11'
+  last_checked: '2026-11-22'
   name: juni2003/CareerNode
   verify_cmd: cd frontend && npm ci --silent && npx tsc --noEmit
 - branch: main
   language: python
-  last_checked: '2026-12-12'
+  last_checked: '2026-11-22'
   name: juni2003/ai-jobtracker
   verify_cmd: python -m compileall . -q
 rotation:
-  repos_per_run: 2
+  repos_per_run_min: 1
+  repos_per_run_max: 3
   skip_if_open_bot_pr: true
+  discover_repos: true
+  auto_merge: true
+excluded_repos:
+- juni2003/NexusAI-Fashion-Assistant
+- juni2003/Junaid-Portfolio
