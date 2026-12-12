@@ -345,12 +345,15 @@ class OpportunityScout:
         return True
 
     def _post_discussion_comment(self, owner: str, repo_name: str, number: int, body: str) -> bool:
+        """Comment on a Discussion via the GraphQL API (no REST endpoint exists)."""
         query = (
             "query($o:String!,$r:String!,$n:Int!){ repository(owner:$o,name:$r){ "
-            f"discussion(number:$n){{ id comments(first:50){{ nodes {{ author {{ login }} }} }} }} }} }}"
+            "discussion(number:$n){ id comments(first:50){ nodes{ author{ login } } } } } }"
         )
-        _, data = self.gh.requester.graphql_query(query, {"o": owner, "r": repo_name, "n": number})
-        node = (((data or {}).get("data") or {}).get("repository") or {}).get("discussion") or {}
+        data = self._graphql(query, {"o": owner, "r": repo_name, "n": number})
+        node = (((data or {}).get("repository") or {}).get("discussion") or {})
+        if not node.get("id"):
+            raise RuntimeError(f"discussion {owner}/{repo_name}#{number} not found")
         login = self._bot_login()
         if login:
             logins = [c.get("author", {}).get("login") for c in ((node.get("comments") or {}).get("nodes") or []) if isinstance(c, dict)]
@@ -358,8 +361,20 @@ class OpportunityScout:
                 logger.info(f"[Scout] Bot comment already present on discussion {number}.")
                 return False
         mutation = "mutation($id:ID!,$b:String!){ addDiscussionComment(input:{discussionId:$id,body:$b}){ comment{ url } } }"
-        self.gh.requester.graphql_query(mutation, {"id": node.get("id"), "b": body})
+        self._graphql(mutation, {"id": node["id"], "b": body})
         return True
+
+    def _graphql(self, query: str, variables: dict) -> dict:
+        """POST a GraphQL query with the scout's authenticated session."""
+        resp = self._session.post(
+            "https://api.github.com/graphql",
+            json={"query": query, "variables": variables}, timeout=30,
+        )
+        resp.raise_for_status()
+        payload = resp.json()
+        if payload.get("errors"):
+            raise RuntimeError(f"GraphQL errors: {payload['errors']}")
+        return payload.get("data") or {}
 
     def _rank_and_draft(self, candidates: list[dict]) -> OpportunityReport:
         """
