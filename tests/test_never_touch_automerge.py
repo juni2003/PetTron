@@ -113,3 +113,42 @@ class TestDigestMergedMarker(unittest.TestCase):
 
 if __name__ == "__main__":
     unittest.main()
+
+
+def bare_scout():
+    scout = object.__new__(OpportunityScout)
+    scout.commented_urls = set()
+    scout.posted_comments = []
+    return scout
+
+
+class _FakeResp:
+    def __init__(self, payload): self._p = payload
+    def raise_for_status(self): pass
+    def json(self): return self._p
+
+
+class _FakeSession:
+    def __init__(self): self.calls = []
+    def post(self, url, json=None, timeout=None):
+        self.calls.append((url, json))
+        if "addDiscussionComment" in json["query"]:
+            return _FakeResp({"data": {"addDiscussionComment": {"comment": {"url": "x"}}}})
+        discussion = {"id": "D_1", "comments": {"nodes": [{"author": {"login": "someone"}}]}}
+        return _FakeResp({"data": {"repository": {"discussion": discussion}}})
+
+
+class TestDiscussionPosting:
+    def test_posts_via_graphql_and_records_url(self):
+        scout = bare_scout()
+        scout._session = _FakeSession()
+        scout._bot_login = lambda: "juni2003"
+        opp = OpportunityDraft(
+            issue_url="https://github.com/o/r/discussions/9", issue_title="t",
+            repo_name="o/r", match_score=8, match_reason="r",
+            reply_draft="have you tried X?")
+        assert scout.post_comment(opp) is True
+        assert opp.issue_url in scout.posted_comments
+        assert scout._session.calls[-1][1]["variables"]["b"].endswith(OpportunityScout.FOOTER.strip())
+        # second time: never twice
+        assert scout.post_comment(opp) is False
