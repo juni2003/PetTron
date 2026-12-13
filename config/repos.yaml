@@ -4,7 +4,7 @@ excluded_repos:
 repositories:
 - branch: main
   language: python
-  last_checked: '2026-11-22'
+  last_checked: '2026-12-13'
   name: juni2003/CrawlX-Data-Scrapping-Project
   verify_cmd: python -m compileall . -q
 - branch: main
@@ -14,7 +14,7 @@ repositories:
   verify_cmd: python -m compileall . -q
 - branch: main
   language: python
-  last_checked: '2026-11-22'
+  last_checked: '2026-12-13'
   name: juni2003/Smart-Farming-Agentic-AI
   verify_cmd: python -m compileall . -q
 - branch: main
