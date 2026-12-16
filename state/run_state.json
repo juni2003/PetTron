@@ -10,13 +10,13 @@
   "prs_opened_today": [
     {
       "repo": "juni2003/CrawlX-Data-Scrapping-Project",
-      "pr_url": "https://github.com/juni2003/CrawlX-Data-Scrapping-Project/pull/10",
-      "pr_title": "improvement: update scraper success alert message for clarity",
+      "pr_url": "https://github.com/juni2003/CrawlX-Data-Scrapping-Project/pull/11",
+      "pr_title": "improvement: adjust dashboard stats polling interval from 10s to 15s",
       "category": "improvement",
       "severity": "low",
-      "opened_at": "2026-12-16T01:59:58.285846+00:00",
+      "opened_at": "2026-12-16T16:48:21.954014+00:00",
       "merged": true,
-      "merged_at": "2026-12-16T01:59:58.285828+00:00"
+      "merged_at": "2026-12-16T16:48:21.953990+00:00"
     }
   ],
   "run_history": [
@@ -536,24 +536,24 @@
       "prs_opened": [
         {
           "repo": "juni2003/CrawlX-Data-Scrapping-Project",
-          "pr_url": "https://github.com/juni2003/CrawlX-Data-Scrapping-Project/pull/10",
-          "pr_title": "improvement: update scraper success alert message for clarity",
+          "pr_url": "https://github.com/juni2003/CrawlX-Data-Scrapping-Project/pull/11",
+          "pr_title": "improvement: adjust dashboard stats polling interval from 10s to 15s",
           "category": "improvement",
           "severity": "low",
-          "opened_at": "2026-12-16T01:59:58.285846+00:00",
+          "opened_at": "2026-12-16T16:48:21.954014+00:00",
           "merged": true,
-          "merged_at": "2026-12-16T01:59:58.285828+00:00"
+          "merged_at": "2026-12-16T16:48:21.953990+00:00"
         }
       ],
       "opportunities_found": 3,
       "prs_merged": 1,
       "comments_posted": [
-        "https://github.com/Mudassarhussa1998/Mudassarhussa1998/discussions/4",
-        "https://github.com/srpadmanabhuni/agentest/issues/966",
-        "https://github.com/srpadmanabhuni/agentest/issues/964"
+        "https://github.com/saksham10arora-dotcom/everything-claude-codex/issues/210",
+        "https://github.com/srpadmanabhuni/agentest/issues/976",
+        "https://github.com/Nimdy/zerobandwidth-studio/discussions/18"
       ],
-      "llm_used": "gemini:gemini-3.8-flash",
-      "duration_seconds": 202.6,
+      "llm_used": "gemini:gemini-2.5-flash",
+      "duration_seconds": 176.8,
       "errors": [
         "Verification failed for juni2003/ai-jobtracker: LLM could not produce a patch that matches the real file.",
         "Verification failed for juni2003/VisiHealthAI-Medical-Visual-Question-Answering: verify_cmd fails on the unmodified repo (exit 1), so a patch cannot be judged: python -m compileall . -q \u2192 SyntaxError: invalid decimal literal",
@@ -563,15 +563,18 @@
   ],
   "commented_urls": [
     "https://github.com/Mudassarhussa1998/Mudassarhussa1998/discussions/4",
+    "https://github.com/Nimdy/zerobandwidth-studio/discussions/18",
     "https://github.com/ShashankS1011/advanced-hybrid-rag/issues/56",
     "https://github.com/TheVicky1/Safai_OS/issues/148",
     "https://github.com/ashlesh-t/cognirepo/issues/464",
     "https://github.com/esploro-group/autoxgb/issues/38",
     "https://github.com/jains99/agents-md-pack/issues/3",
     "https://github.com/loophalt/hukix/issues/313",
+    "https://github.com/saksham10arora-dotcom/everything-claude-codex/issues/210",
     "https://github.com/shah-bakhsh/shah-bakhsh/discussions/38",
     "https://github.com/srpadmanabhuni/agentest/issues/964",
     "https://github.com/srpadmanabhuni/agentest/issues/966",
+    "https://github.com/srpadmanabhuni/agentest/issues/976",
     "https://github.com/tannergolden/discussion-posts-trial/discussions/5"
   ]
 }
