@@ -1,36 +1,24 @@
 {
-  "last_run_date": "2026-12-18",
+  "last_run_date": "2026-12-19",
   "repo_rotation_index": 0,
   "repos_checked_today": [
-    "juni2003/CrawlX-Data-Scrapping-Project"
+    "juni2003/VisiHealthAI-Medical-Visual-Question-Answering",
+    "juni2003/CareerNode",
+    "juni2003/Smart-Farming-Agentic-AI"
   ],
   "prs_opened_today": [
     {
-      "repo": "juni2003/CrawlX-Data-Scrapping-Project",
-      "pr_url": "https://github.com/juni2003/CrawlX-Data-Scrapping-Project/pull/13",
-      "pr_title": "improvement: make scraper success alert message clearer",
+      "repo": "juni2003/Smart-Farming-Agentic-AI",
+      "pr_url": "https://github.com/juni2003/Smart-Farming-Agentic-AI/pull/6",
+      "pr_title": "fix: update limitations text in about page",
       "category": "improvement",
       "severity": "low",
-      "opened_at": "2026-12-18T12:04:22.012662+00:00",
+      "opened_at": "2026-12-19T11:35:37.248763+00:00",
       "merged": true,
-      "merged_at": "2026-12-18T12:04:22.012645+00:00"
+      "merged_at": "2026-12-19T11:35:37.248743+00:00"
     }
   ],
   "run_history": [
-    {
-      "run_date": "2026-11-17",
-      "repos_audited": [
-        "juni2003/CrawlX-Data-Scrapping-Project",
-        "juni2003/NexusAI-Fashion-Assistant"
-      ],
-      "prs_opened": [],
-      "opportunities_found": 0,
-      "llm_used": "not-called",
-      "duration_seconds": 64.7,
-      "errors": [
-        "Opportunity Scout failed: Both Gemini and Groq failed after all retries. Last errors: gemini:gemini-2.0-flash attempt 1: ClientError: 404 NOT_FOUND. {'error': {'code': 404, 'message': 'This model models/gemini-2.0-flash is no longer available. Please update your code to use models/gemini-3.8-flash for the latest features and improvements. We recommend you to use the Interactions API (https://aistudio.google.com/docs/get-started).', 'status': 'NOT_FOUND'}} | gemini:gemini-2.5-flash attempt 1: ClientError: 400 INVALID_ARGUMENT. {'error': {'code': 400, 'message': 'JSON mode is not enabled for api version v1. Use api version v1beta instead.', 'status': 'INVALID_ARGUMENT'}} | groq:llama-3.1-8b-instant attempt 1: NotFoundError: Error code: 404 - {'error': {'message': 'The model `llama-3.1-8b-instant` does not exist or you do not have access to it.', 'type': 'invalid_request_error', 'code': 'model_not_found'}} | groq:llama-3.1-8b-instant attempt 2: NotFoundError: Error code: 404 - {'error': {'message': 'The model `llama-3.1-8b-instant` does not exist or you do not have access to it.', 'type': 'invalid_request_error', 'code': 'model_not_found'}} | groq:llama-3.1-8b-instant attempt 3: NotFoundError: Error code: 404 - {'error': {'message': 'The model `llama-3.1-8b-instant` does not exist or you do not have access to it.', 'type': 'invalid_request_error', 'code': 'model_not_found'}}"
-      ]
-    },
     {
       "run_date": "2026-11-18",
       "repos_audited": [
@@ -591,6 +579,39 @@
       "llm_used": "gemini:gemini-2.5-flash",
       "duration_seconds": 58.9,
       "errors": []
+    },
+    {
+      "run_date": "2026-12-19",
+      "repos_audited": [
+        "juni2003/VisiHealthAI-Medical-Visual-Question-Answering",
+        "juni2003/CareerNode",
+        "juni2003/Smart-Farming-Agentic-AI"
+      ],
+      "prs_opened": [
+        {
+          "repo": "juni2003/Smart-Farming-Agentic-AI",
+          "pr_url": "https://github.com/juni2003/Smart-Farming-Agentic-AI/pull/6",
+          "pr_title": "fix: update limitations text in about page",
+          "category": "improvement",
+          "severity": "low",
+          "opened_at": "2026-12-19T11:35:37.248763+00:00",
+          "merged": true,
+          "merged_at": "2026-12-19T11:35:37.248743+00:00"
+        }
+      ],
+      "opportunities_found": 3,
+      "prs_merged": 1,
+      "comments_posted": [
+        "https://github.com/as-agreed/as-agreed/issues/3",
+        "https://github.com/hn-research/mockingtree/issues/7",
+        "https://github.com/harsha6107/mcp-hitl-guard/issues/48"
+      ],
+      "llm_used": "gemini:gemini-2.5-flash",
+      "duration_seconds": 110.3,
+      "errors": [
+        "Verification failed for juni2003/VisiHealthAI-Medical-Visual-Question-Answering: verify_cmd fails on the unmodified repo (exit 1), so a patch cannot be judged: python -m compileall . -q \u2192 SyntaxError: invalid decimal literal",
+        "Verification failed for juni2003/CareerNode: verify_cmd fails on the unmodified repo (exit 2), so a patch cannot be judged: cd frontend && npm ci --silent && npx tsc --noEmit \u2192 src/app/resumes/page.tsx(234,75): error TS7006: Parameter 't' implicitly has an 'any' type."
+      ]
     }
   ],
   "commented_urls": [
@@ -600,8 +621,11 @@
     "https://github.com/Nimdy/zerobandwidth-studio/discussions/18",
     "https://github.com/ShashankS1011/advanced-hybrid-rag/issues/56",
     "https://github.com/TheVicky1/Safai_OS/issues/148",
+    "https://github.com/as-agreed/as-agreed/issues/3",
     "https://github.com/ashlesh-t/cognirepo/issues/464",
     "https://github.com/esploro-group/autoxgb/issues/38",
+    "https://github.com/harsha6107/mcp-hitl-guard/issues/48",
+    "https://github.com/hn-research/mockingtree/issues/7",
     "https://github.com/jains99/agents-md-pack/issues/3",
     "https://github.com/jus-a-dev/Simple_RAG/issues/16",
     "https://github.com/loophalt/hukix/issues/313",
