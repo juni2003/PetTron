@@ -24,7 +24,7 @@ repositories:
   verify_cmd: cd frontend && npm ci --silent && npx tsc --noEmit
 - branch: main
   language: python
-  last_checked: '2026-12-16'
+  last_checked: '2026-12-22'
   name: juni2003/ai-jobtracker
   verify_cmd: python -m compileall . -q
 rotation:
