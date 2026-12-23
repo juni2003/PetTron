@@ -1,37 +1,24 @@
 {
-  "last_run_date": "2026-12-22",
+  "last_run_date": "2026-12-23",
   "repo_rotation_index": 0,
   "repos_checked_today": [
-    "juni2003/ai-jobtracker",
-    "juni2003/CrawlX-Data-Scrapping-Project"
+    "juni2003/VisiHealthAI-Medical-Visual-Question-Answering",
+    "juni2003/Smart-Farming-Agentic-AI",
+    "juni2003/ai-jobtracker"
   ],
   "prs_opened_today": [
     {
-      "repo": "juni2003/CrawlX-Data-Scrapping-Project",
-      "pr_url": "https://github.com/juni2003/CrawlX-Data-Scrapping-Project/pull/15",
-      "pr_title": "improvement: enhance page title in metadata for better branding",
+      "repo": "juni2003/Smart-Farming-Agentic-AI",
+      "pr_url": "https://github.com/juni2003/Smart-Farming-Agentic-AI/pull/8",
+      "pr_title": "improvement: update button text for clarity in contact page",
       "category": "improvement",
       "severity": "low",
-      "opened_at": "2026-12-22T13:35:26.095587+00:00",
+      "opened_at": "2026-12-23T13:12:42.138395+00:00",
       "merged": true,
-      "merged_at": "2026-12-22T13:35:26.095567+00:00"
+      "merged_at": "2026-12-23T13:12:42.138377+00:00"
     }
   ],
   "run_history": [
-    {
-      "run_date": "2026-11-21",
-      "repos_audited": [
-        "juni2003/CrawlX-Data-Scrapping-Project",
-        "juni2003/NexusAI-Fashion-Assistant"
-      ],
-      "prs_opened": [],
-      "opportunities_found": 0,
-      "llm_used": "not-called",
-      "duration_seconds": 61.7,
-      "errors": [
-        "Opportunity Scout failed: Both Gemini and Groq failed after all retries. Last errors: gemini:gemini-2.0-flash attempt 1: ClientError: 404 NOT_FOUND. {'error': {'code': 404, 'message': 'This model models/gemini-2.0-flash is no longer available. Please update your code to use models/gemini-3.8-flash for the latest features and improvements. We recommend you to use the Interactions API (https://aistudio.google.com/docs/get-started).', 'status': 'NOT_FOUND'}} | gemini:gemini-2.5-flash attempt 1: ClientError: 400 INVALID_ARGUMENT. {'error': {'code': 400, 'message': 'JSON mode is not enabled for api version v1. Use api version v1beta instead.', 'status': 'INVALID_ARGUMENT'}} | groq:llama-3.1-8b-instant attempt 1: NotFoundError: Error code: 404 - {'error': {'message': 'The model `llama-3.1-8b-instant` does not exist or you do not have access to it.', 'type': 'invalid_request_error', 'code': 'model_not_found'}} | groq:llama-3.1-8b-instant attempt 2: NotFoundError: Error code: 404 - {'error': {'message': 'The model `llama-3.1-8b-instant` does not exist or you do not have access to it.', 'type': 'invalid_request_error', 'code': 'model_not_found'}} | groq:llama-3.1-8b-instant attempt 3: NotFoundError: Error code: 404 - {'error': {'message': 'The model `llama-3.1-8b-instant` does not exist or you do not have access to it.', 'type': 'invalid_request_error', 'code': 'model_not_found'}}"
-      ]
-    },
     {
       "run_date": "2026-11-22",
       "repos_audited": [
@@ -659,14 +646,49 @@
       "errors": [
         "Verification failed for juni2003/ai-jobtracker: LLM could not produce a patch that matches the real file."
       ]
+    },
+    {
+      "run_date": "2026-12-23",
+      "repos_audited": [
+        "juni2003/VisiHealthAI-Medical-Visual-Question-Answering",
+        "juni2003/Smart-Farming-Agentic-AI",
+        "juni2003/ai-jobtracker"
+      ],
+      "prs_opened": [
+        {
+          "repo": "juni2003/Smart-Farming-Agentic-AI",
+          "pr_url": "https://github.com/juni2003/Smart-Farming-Agentic-AI/pull/8",
+          "pr_title": "improvement: update button text for clarity in contact page",
+          "category": "improvement",
+          "severity": "low",
+          "opened_at": "2026-12-23T13:12:42.138395+00:00",
+          "merged": true,
+          "merged_at": "2026-12-23T13:12:42.138377+00:00"
+        }
+      ],
+      "opportunities_found": 3,
+      "prs_merged": 1,
+      "comments_posted": [
+        "https://github.com/Kcodess2807/graphsight/issues/46",
+        "https://github.com/Plomo-02/AI-studio/issues/4",
+        "https://github.com/pyrite-wiki/pyrite/issues/2894"
+      ],
+      "llm_used": "gemini:gemini-2.5-flash",
+      "duration_seconds": 72.4,
+      "errors": [
+        "Verification failed for juni2003/VisiHealthAI-Medical-Visual-Question-Answering: verify_cmd fails on the unmodified repo (exit 1), so a patch cannot be judged: python -m compileall . -q \u2192 SyntaxError: invalid decimal literal",
+        "Verification failed for juni2003/ai-jobtracker: LLM could not produce a patch that matches the real file."
+      ]
     }
   ],
   "commented_urls": [
     "https://github.com/AJambla/agent-migrations/issues/9",
     "https://github.com/HarshDubey23/SELLABLE/issues/116",
     "https://github.com/HarshDubey23/SELLABLE/issues/167",
+    "https://github.com/Kcodess2807/graphsight/issues/46",
     "https://github.com/Mudassarhussa1998/Mudassarhussa1998/discussions/4",
     "https://github.com/Nimdy/zerobandwidth-studio/discussions/18",
+    "https://github.com/Plomo-02/AI-studio/issues/4",
     "https://github.com/ShashankS1011/advanced-hybrid-rag/issues/121",
     "https://github.com/ShashankS1011/advanced-hybrid-rag/issues/56",
     "https://github.com/TheVicky1/Safai_OS/issues/148",
@@ -682,6 +704,7 @@
     "https://github.com/loophalt/hukix/issues/313",
     "https://github.com/neul-labs/fast-langgraph/issues/56",
     "https://github.com/pedroplmz/patchferry/issues/10",
+    "https://github.com/pyrite-wiki/pyrite/issues/2894",
     "https://github.com/saksham10arora-dotcom/everything-claude-codex/issues/210",
     "https://github.com/salihtutun/Agentic-AI_Autonomous_Decision_Making/discussions/2",
     "https://github.com/sanjoykumarmalik/modern-agentic-ai-patterns/discussions/1",
