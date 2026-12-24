@@ -1,37 +1,24 @@
 {
-  "last_run_date": "2026-12-23",
+  "last_run_date": "2026-12-24",
   "repo_rotation_index": 0,
   "repos_checked_today": [
-    "juni2003/VisiHealthAI-Medical-Visual-Question-Answering",
-    "juni2003/Smart-Farming-Agentic-AI",
-    "juni2003/ai-jobtracker"
+    "juni2003/ai-jobtracker",
+    "juni2003/CrawlX-Data-Scrapping-Project",
+    "juni2003/CareerNode"
   ],
   "prs_opened_today": [
     {
-      "repo": "juni2003/Smart-Farming-Agentic-AI",
-      "pr_url": "https://github.com/juni2003/Smart-Farming-Agentic-AI/pull/8",
-      "pr_title": "improvement: update button text for clarity in contact page",
+      "repo": "juni2003/CrawlX-Data-Scrapping-Project",
+      "pr_url": "https://github.com/juni2003/CrawlX-Data-Scrapping-Project/pull/16",
+      "pr_title": "improvement: refine scraper success message wording",
       "category": "improvement",
       "severity": "low",
-      "opened_at": "2026-12-23T13:12:42.138395+00:00",
+      "opened_at": "2026-12-24T13:21:09.673637+00:00",
       "merged": true,
-      "merged_at": "2026-12-23T13:12:42.138377+00:00"
+      "merged_at": "2026-12-24T13:21:09.673617+00:00"
     }
   ],
   "run_history": [
-    {
-      "run_date": "2026-11-22",
-      "repos_audited": [
-        "juni2003/CareerNode"
-      ],
-      "prs_opened": [],
-      "opportunities_found": 3,
-      "llm_used": "groq:openai/gpt-oss-20b",
-      "duration_seconds": 104.0,
-      "errors": [
-        "Verification failed for juni2003/CareerNode: verify_cmd fails on the unmodified repo (exit 2), so a patch cannot be judged: cd frontend && npm ci --silent && npx tsc --noEmit \u2192 src/app/resumes/page.tsx(234,75): error TS7006: Parameter 't' implicitly has an 'any' type."
-      ]
-    },
     {
       "run_date": "2026-11-23",
       "repos_audited": [
@@ -679,6 +666,39 @@
         "Verification failed for juni2003/VisiHealthAI-Medical-Visual-Question-Answering: verify_cmd fails on the unmodified repo (exit 1), so a patch cannot be judged: python -m compileall . -q \u2192 SyntaxError: invalid decimal literal",
         "Verification failed for juni2003/ai-jobtracker: LLM could not produce a patch that matches the real file."
       ]
+    },
+    {
+      "run_date": "2026-12-24",
+      "repos_audited": [
+        "juni2003/ai-jobtracker",
+        "juni2003/CrawlX-Data-Scrapping-Project",
+        "juni2003/CareerNode"
+      ],
+      "prs_opened": [
+        {
+          "repo": "juni2003/CrawlX-Data-Scrapping-Project",
+          "pr_url": "https://github.com/juni2003/CrawlX-Data-Scrapping-Project/pull/16",
+          "pr_title": "improvement: refine scraper success message wording",
+          "category": "improvement",
+          "severity": "low",
+          "opened_at": "2026-12-24T13:21:09.673637+00:00",
+          "merged": true,
+          "merged_at": "2026-12-24T13:21:09.673617+00:00"
+        }
+      ],
+      "opportunities_found": 3,
+      "prs_merged": 1,
+      "comments_posted": [
+        "https://github.com/Micky659/calibragate/issues/1",
+        "https://github.com/onkardongare/Smart_Climate_Engine/issues/39",
+        "https://github.com/olivier-2018/agentic-ai-assistant/discussions/11"
+      ],
+      "llm_used": "gemini:gemini-2.5-flash",
+      "duration_seconds": 116.7,
+      "errors": [
+        "Verification failed for juni2003/ai-jobtracker: LLM could not produce a patch that matches the real file.",
+        "Verification failed for juni2003/CareerNode: verify_cmd fails on the unmodified repo (exit 2), so a patch cannot be judged: cd frontend && npm ci --silent && npx tsc --noEmit \u2192 src/app/resumes/page.tsx(234,75): error TS7006: Parameter 't' implicitly has an 'any' type."
+      ]
     }
   ],
   "commented_urls": [
@@ -686,6 +706,7 @@
     "https://github.com/HarshDubey23/SELLABLE/issues/116",
     "https://github.com/HarshDubey23/SELLABLE/issues/167",
     "https://github.com/Kcodess2807/graphsight/issues/46",
+    "https://github.com/Micky659/calibragate/issues/1",
     "https://github.com/Mudassarhussa1998/Mudassarhussa1998/discussions/4",
     "https://github.com/Nimdy/zerobandwidth-studio/discussions/18",
     "https://github.com/Plomo-02/AI-studio/issues/4",
@@ -703,6 +724,8 @@
     "https://github.com/jus-a-dev/Simple_RAG/issues/16",
     "https://github.com/loophalt/hukix/issues/313",
     "https://github.com/neul-labs/fast-langgraph/issues/56",
+    "https://github.com/olivier-2018/agentic-ai-assistant/discussions/11",
+    "https://github.com/onkardongare/Smart_Climate_Engine/issues/39",
     "https://github.com/pedroplmz/patchferry/issues/10",
     "https://github.com/pyrite-wiki/pyrite/issues/2894",
     "https://github.com/saksham10arora-dotcom/everything-claude-codex/issues/210",

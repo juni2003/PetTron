@@ -4,7 +4,7 @@ excluded_repos:
 repositories:
 - branch: main
   language: python
-  last_checked: '2026-12-18'
+  last_checked: '2026-12-24'
   name: juni2003/CrawlX-Data-Scrapping-Project
   verify_cmd: python -m compileall . -q
 - branch: main
@@ -19,12 +19,12 @@ repositories:
   verify_cmd: python -m compileall . -q
 - branch: main
   language: javascript
-  last_checked: '2026-12-20'
+  last_checked: '2026-12-24'
   name: juni2003/CareerNode
   verify_cmd: cd frontend && npm ci --silent && npx tsc --noEmit
 - branch: main
   language: python
-  last_checked: '2026-12-23'
+  last_checked: '2026-12-24'
   name: juni2003/ai-jobtracker
   verify_cmd: python -m compileall . -q
 rotation:
