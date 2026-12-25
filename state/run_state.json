@@ -1,47 +1,26 @@
 {
-  "last_run_date": "2026-12-24",
+  "last_run_date": "2026-12-25",
   "repo_rotation_index": 0,
   "repos_checked_today": [
+    "juni2003/VisiHealthAI-Medical-Visual-Question-Answering",
+    "juni2003/CareerNode",
+    "juni2003/Smart-Farming-Agentic-AI",
     "juni2003/ai-jobtracker",
-    "juni2003/CrawlX-Data-Scrapping-Project",
-    "juni2003/CareerNode"
+    "juni2003/CrawlX-Data-Scrapping-Project"
   ],
   "prs_opened_today": [
     {
       "repo": "juni2003/CrawlX-Data-Scrapping-Project",
-      "pr_url": "https://github.com/juni2003/CrawlX-Data-Scrapping-Project/pull/16",
-      "pr_title": "improvement: refine scraper success message wording",
+      "pr_url": "https://github.com/juni2003/CrawlX-Data-Scrapping-Project/pull/17",
+      "pr_title": "improvement: make scraper error alert more descriptive in Dashboard",
       "category": "improvement",
       "severity": "low",
-      "opened_at": "2026-12-24T13:21:09.673637+00:00",
+      "opened_at": "2026-12-25T13:11:30.281222+00:00",
       "merged": true,
-      "merged_at": "2026-12-24T13:21:09.673617+00:00"
+      "merged_at": "2026-12-25T13:11:30.281203+00:00"
     }
   ],
   "run_history": [
-    {
-      "run_date": "2026-11-23",
-      "repos_audited": [
-        "juni2003/NexusAI-Fashion-Assistant",
-        "juni2003/CareerNode"
-      ],
-      "prs_opened": [
-        {
-          "repo": "juni2003/NexusAI-Fashion-Assistant",
-          "pr_url": "https://github.com/juni2003/NexusAI-Fashion-Assistant/pull/5",
-          "pr_title": "fix(security): Make CORS origins configurable",
-          "category": "security",
-          "severity": "high",
-          "opened_at": "2026-11-23T17:31:48.042728+00:00"
-        }
-      ],
-      "opportunities_found": 3,
-      "llm_used": "gemini:gemini-2.5-flash",
-      "duration_seconds": 155.9,
-      "errors": [
-        "Verification failed for juni2003/CareerNode: verify_cmd fails on the unmodified repo (exit 2), so a patch cannot be judged: cd frontend && npm ci --silent && npx tsc --noEmit \u2192 src/app/resumes/page.tsx(234,75): error TS7006: Parameter 't' implicitly has an 'any' type."
-      ]
-    },
     {
       "run_date": "2026-11-24",
       "repos_audited": [
@@ -699,6 +678,43 @@
         "Verification failed for juni2003/ai-jobtracker: LLM could not produce a patch that matches the real file.",
         "Verification failed for juni2003/CareerNode: verify_cmd fails on the unmodified repo (exit 2), so a patch cannot be judged: cd frontend && npm ci --silent && npx tsc --noEmit \u2192 src/app/resumes/page.tsx(234,75): error TS7006: Parameter 't' implicitly has an 'any' type."
       ]
+    },
+    {
+      "run_date": "2026-12-25",
+      "repos_audited": [
+        "juni2003/VisiHealthAI-Medical-Visual-Question-Answering",
+        "juni2003/CareerNode",
+        "juni2003/Smart-Farming-Agentic-AI",
+        "juni2003/ai-jobtracker",
+        "juni2003/CrawlX-Data-Scrapping-Project"
+      ],
+      "prs_opened": [
+        {
+          "repo": "juni2003/CrawlX-Data-Scrapping-Project",
+          "pr_url": "https://github.com/juni2003/CrawlX-Data-Scrapping-Project/pull/17",
+          "pr_title": "improvement: make scraper error alert more descriptive in Dashboard",
+          "category": "improvement",
+          "severity": "low",
+          "opened_at": "2026-12-25T13:11:30.281222+00:00",
+          "merged": true,
+          "merged_at": "2026-12-25T13:11:30.281203+00:00"
+        }
+      ],
+      "opportunities_found": 3,
+      "prs_merged": 1,
+      "comments_posted": [
+        "https://github.com/srpadmanabhuni/agentest/issues/1386",
+        "https://github.com/zixwei/skillpedia-stars/discussions/18352",
+        "https://github.com/Under-Research-Labs/SNAGLINE/issues/1232"
+      ],
+      "llm_used": "gemini:gemini-2.5-flash",
+      "duration_seconds": 142.0,
+      "errors": [
+        "Verification failed for juni2003/VisiHealthAI-Medical-Visual-Question-Answering: verify_cmd fails on the unmodified repo (exit 1), so a patch cannot be judged: python -m compileall . -q \u2192 SyntaxError: invalid decimal literal",
+        "Verification failed for juni2003/CareerNode: verify_cmd fails on the unmodified repo (exit 2), so a patch cannot be judged: cd frontend && npm ci --silent && npx tsc --noEmit \u2192 src/app/resumes/page.tsx(234,75): error TS7006: Parameter 't' implicitly has an 'any' type.",
+        "Verification failed for juni2003/Smart-Farming-Agentic-AI: LLM could not produce a patch that matches the real file.",
+        "Verification failed for juni2003/ai-jobtracker: LLM could not produce a patch that matches the real file."
+      ]
     }
   ],
   "commented_urls": [
@@ -713,6 +729,7 @@
     "https://github.com/ShashankS1011/advanced-hybrid-rag/issues/121",
     "https://github.com/ShashankS1011/advanced-hybrid-rag/issues/56",
     "https://github.com/TheVicky1/Safai_OS/issues/148",
+    "https://github.com/Under-Research-Labs/SNAGLINE/issues/1232",
     "https://github.com/Vedantgitbot/booth/issues/65",
     "https://github.com/as-agreed/as-agreed/issues/3",
     "https://github.com/ashlesh-t/cognirepo/issues/464",
@@ -736,9 +753,11 @@
     "https://github.com/shah-bakhsh/shah-bakhsh/discussions/52",
     "https://github.com/srpadmanabhuni/agentest/issues/1091",
     "https://github.com/srpadmanabhuni/agentest/issues/1092",
+    "https://github.com/srpadmanabhuni/agentest/issues/1386",
     "https://github.com/srpadmanabhuni/agentest/issues/964",
     "https://github.com/srpadmanabhuni/agentest/issues/966",
     "https://github.com/srpadmanabhuni/agentest/issues/976",
-    "https://github.com/tannergolden/discussion-posts-trial/discussions/5"
+    "https://github.com/tannergolden/discussion-posts-trial/discussions/5",
+    "https://github.com/zixwei/skillpedia-stars/discussions/18352"
   ]
 }
